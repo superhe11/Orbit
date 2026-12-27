@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>Edit images right in Windows File Explorer</strong></p>
+<p align="center"><strong>Image and document tools for Windows File Explorer</strong></p>
 
 <p align="center">
   <a href="https://github.com/superhe11/Orbit/releases/latest/download/Orbit-Setup-x64.msi"><img src="docs/installer.svg" alt="Download for Windows x64" width="224"></a>&nbsp;
@@ -14,7 +14,15 @@
 
 ![Orbit's radial menu over a skier in the Alps, with WebP selected](docs/cover.webp)
 
-Drag an image in File Explorer, press <kbd>Left Alt</kbd> and drop it on a tool. Orbit saves an edited copy beside the original. Press <kbd>Esc</kbd> to cancel.
+Drag a file in File Explorer, press <kbd>Left Alt</kbd> and drop it on a tool. Orbit saves new files beside the original. Press <kbd>Esc</kbd> to cancel.
+
+### Convert documents
+
+Drop a DOCX on **Format** to save a PDF. Drop a PDF there to get an editable DOCX. Both use Microsoft Word for Windows. Page breaks and tables can shift, and scans may stay as images.
+
+Orbit also accepts DOC, ODT, RTF and TXT. For other files, use the ring to create a ZIP, duplicate the file, copy it or its path, or show it in Explorer.
+
+### Edit an image
 
 Convert to PNG, JPEG, WebP or SVG. Crop, resize, rotate, draw arrows, blur a face or cover sensitive details.
 
@@ -39,7 +47,7 @@ Click the tray icon to pick a file. Right-click for **Start with Windows** or **
 <details>
 <summary>File limits and compatibility</summary>
 
-- Orbit takes one still image at a time, up to 64 megapixels. HEIC and AVIF may require Windows codecs.
+- Orbit takes one file at a time. Images must be still and no larger than 64 megapixels. HEIC and AVIF may require Windows codecs.
 - Compression only saves a smaller file. If a preset can't reach its target, try **Custom**.
 - Re-encoding drops metadata. JPEG fills transparent areas with white. SVG traces up to 96 colors and works best with simple artwork.
 - If background removal fails to load, install the [Visual C++ runtime for x64](https://aka.ms/vs/17/release/vc_redist.x64.exe).

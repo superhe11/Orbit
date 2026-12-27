@@ -17,10 +17,12 @@ internal sealed class Wheel : FrameworkElement
     public const int Half = 280;
     public const double Magnification = 1.25;
     public static readonly string[] Formats = { "PNG", "JPG", "WebP", "SVG" };
-    internal readonly string[] Titles = { L.Format, L.Compress, L.Background, L.Crop, L.Draw, L.FileLabel, L.Hide, L.More };
-    internal readonly string[][] choices ={
+    internal string[] Titles = ImageTitles();
+    internal string[][] choices = ImageChoices();
+    static string[] ImageTitles() => new[] { L.Format, L.Compress, L.Background, L.Crop, L.Draw, L.FileLabel, L.Hide, L.More };
+    static string[][] ImageChoices() => new[] {
         Formats,QuickCompression.Reductions.Select(p=>$"−{p}%").Append(L.Custom).ToArray(),new[]{L.White,L.Black,L.Color,L.Remove},
-        Array.Empty<string>(),Array.Empty<string>(),new[]{L.PathLabel,L.Copy,L.Folder},Array.Empty<string>(),new[]{L.Resize,"↻ 90°",L.Flip}
+        Array.Empty<string>(),Array.Empty<string>(),new[]{L.PathLabel,L.Copy,L.Folder,"ZIP"},Array.Empty<string>(),new[]{L.Resize,"↻ 90°",L.Flip}
     };
     // Lucide icons, adapted for WPF geometry. See Lucide-LICENSE.txt.
     static readonly string[] glyphs ={
@@ -33,8 +35,53 @@ internal sealed class Wheel : FrameworkElement
         "M18,11 V6 A2,2 0 0 0 14,6 M14,10 V4 A2,2 0 0 0 10,4 V6 M10,10.5 V6 A2,2 0 0 0 6,6 V14 M18,8 A2,2 0 1 1 22,8 V14 A8,8 0 0 1 14,22 H12 Q8,22 6,19.65 L2.4,16 A2,2 0 0 1 5.2,13.2 L7,15",
         "M22,12 A10,10 0 1 1 2,12 A10,10 0 1 1 22,12 Z M7,12 h0.01 M12,12 h0.01 M17,12 h0.01"
     };
-    static readonly Geometry[] icons = glyphs.Select(x => Geometry.Parse(x)).ToArray();
-    static readonly Geometry sector = Geometry.Parse("M0,-146 A146,146 0 0 1 103.238,-103.238 L33.941,-33.941 A48,48 0 0 0 0,-48 Z");
+    static readonly Geometry[] imageIcons = glyphs.Select(x => Geometry.Parse(x)).ToArray();
+    static readonly Geometry[] fileIcons = {
+        imageIcons[0],
+        Geometry.Parse("M3 4H21V8H3Z M5 8V20H19V8 M10 12H14"),
+        Geometry.Parse("M9 5H6Q4 5 4 7V20Q4 22 6 22H18Q20 22 20 20V7Q20 5 18 5H15 M9 3H15V7H9Z"),
+        Geometry.Parse("M9 9H21V21H9Z M15 6V3H3V15H6"),
+        Geometry.Parse("M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z"),
+        Geometry.Parse("M10 14L14 10 M8 11L5 14A4 4 0 0 0 11 20L14 17 M10 7L13 4A4 4 0 0 1 19 10L16 13")
+    };
+    Geometry[] icons = imageIcons;
+    double Step => 360d / icons.Length;
+    Geometry sector = Slice(45, 146);
+    Geometry highlight = Slice(45, 149);
+    static Geometry Slice(double angle, double radius)
+    {
+        var g = new StreamGeometry();
+        using (var context = g.Open())
+        {
+            context.BeginFigure(Polar(0, radius), true, true);
+            context.ArcTo(Polar(angle, radius), new Size(radius, radius), 0, false, SweepDirection.Clockwise, false, false);
+            context.LineTo(Polar(angle, 48), false, false);
+            context.ArcTo(Polar(0, 48), new Size(48, 48), 0, false, SweepDirection.Counterclockwise, false, false);
+        }
+        g.Freeze();
+        return g;
+    }
+    internal void Configure(string? file)
+    {
+        Format = file == null ? "" : Path.GetExtension(file).TrimStart('.').ToUpperInvariant();
+        Caption = file == null ? L.FileLabel : Images.SizeOf(file);
+        if (file != null && !Images.Accept(file))
+        {
+            var actions = FileTools.Actions(file);
+            Titles = actions.Select(FileTools.Title).ToArray();
+            choices = actions.Select(a => a == FileAction.Convert ? FileTools.Targets(file) : Array.Empty<string>()).ToArray();
+            icons = actions.Select(a => fileIcons[(int)a]).ToArray();
+        }
+        else if (icons != imageIcons)
+        {
+            Titles = ImageTitles();
+            choices = ImageChoices();
+            icons = imageIcons;
+        }
+        sector = Slice(Step, 146);
+        highlight = Slice(Step, 149);
+        Begin();
+    }
     readonly Stopwatch time = Stopwatch.StartNew();
     readonly double[] light = new double[8];
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(15) };
@@ -54,7 +101,7 @@ internal sealed class Wheel : FrameworkElement
             long now = time.ElapsedMilliseconds;
             double dt = (now - last) / 85d; last = now;
             bool pending = now < 155 || now - showChoices < 125;
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < icons.Length; i++)
             {
                 double target = Index == i ? 1 : 0;
                 light[i] += Clamp(target - light[i], -dt, dt);
@@ -75,7 +122,7 @@ internal sealed class Wheel : FrameworkElement
     {
         int count = choices[Index].Length;
         double spacing = count == 4 ? 20 : 29.5;
-        return Polar(Index * 45 + 22.5 + (k - (count - 1) / 2d) * spacing, 225);
+        return Polar((Index + .5) * Step + (k - (count - 1) / 2d) * spacing, 225);
     }
     public void Move(Point p)
     {
@@ -85,7 +132,7 @@ internal sealed class Wheel : FrameworkElement
         else if (r <= 152)
         {
             double angle = (Math.Atan2(p.X, -p.Y) * 180 / Math.PI + 360) % 360;
-            idx = (int)(angle / 45) % 8;
+            idx = (int)(angle / Step) % icons.Length;
         }
         else if (idx >= 0)
         {
@@ -106,7 +153,7 @@ internal sealed class Wheel : FrameworkElement
     public void FinishAnimation()
     {
         timer.Stop(); time.Stop(); last = 1000; showChoices = 0;
-        for (int i = 0; i < 8; i++) light[i] = Index == i ? 1 : 0;
+        for (int i = 0; i < icons.Length; i++) light[i] = Index == i ? 1 : 0;
         InvalidateVisual();
     }
     void Text(DrawingContext d, string s, double x, double y, double size, Brush ink, double width)
@@ -146,7 +193,6 @@ internal sealed class Wheel : FrameworkElement
         }
         d.DrawEllipse(null, new Pen(Grad(active ? "FFFFFFFF" : "C0FFFFFF", active ? "DEFFFFFF" : "68FFFFFF"), active ? 1.7 : 1), center, r - .5, r - .5);
     }
-    static readonly Geometry Highlight = Geometry.Parse("M0,-149 A149,149 0 0 1 105.36,-105.36 L33.94,-33.94 A48,48 0 0 0 0,-48 Z");
     static readonly SolidColorBrush Graphite = Ink("27282B"), Chalk = Ink("F4F4F5"), Faint = Ink("ACADB1");
     static readonly Pen Divider = new(Ink("46474A"), .9);
     static void Matte(DrawingContext d, Point center, double radius, bool selected = false)
@@ -166,19 +212,19 @@ internal sealed class Wheel : FrameworkElement
         d.PushOpacity(Clamp(now / 100d, 0, 1));
         if (Dark) Matte(d, default, 149); else Glass(d, default, 150);
         var normal = Dark ? Ink("DCDDE0") : Ink(Bright ? "D6000000" : "F3FFFFFF");
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < icons.Length; i++)
         {
-            d.PushTransform(new RotateTransform(i * 45));
+            d.PushTransform(new RotateTransform(i * Step));
             if (!Dark) d.DrawGeometry(Ink("330F1217"), new Pen(Ink("80FFFFFF"), 1), sector);
             if (light[i] > 0)
             {
                 d.PushOpacity(light[i]);
-                if (Dark) d.DrawGeometry(Ink("45464A"), null, Highlight);
+                if (Dark) d.DrawGeometry(Ink("45464A"), null, highlight);
                 else d.DrawGeometry(Grad("38FFFFFF", "58FFFFFF"), new Pen(Grad("C0FFFFFF", "60FFFFFF"), 1.8), sector);
                 d.Pop();
             }
             d.Pop();
-            Point pos = Polar(22.5 + i * 45, 97);
+            Point pos = Polar((i + .5) * Step, 97);
             d.PushTransform(new TranslateTransform(pos.X - 12, pos.Y - 12));
             var pen = new Pen(new SolidColorBrush(normal.Color * (float)(1 - light[i]) + Colors.White * (float)light[i]), Dark ? 1.55 : 1.75)
             {
@@ -190,12 +236,12 @@ internal sealed class Wheel : FrameworkElement
         }
         if (Dark)
         {
-            for (int i = 0; i < 8; i++) d.DrawLine(Divider, Polar(45 * i, 53), Polar(45 * i, 140));
+            for (int i = 0; i < icons.Length; i++) d.DrawLine(Divider, Polar(Step * i, 53), Polar(Step * i, 140));
             d.DrawEllipse(Ink("1C1D1F"), null, default, 48, 48);
         }
         else Glass(d, default, 40);
         var central = Dark || !Bright ? Chalk : Ink("EB000000");
-        string label = Index < 0 ? Caption : Index == 2 && Option == 3 ? L.RemoveBackground : Titles[Index];
+        string label = Index < 0 ? Caption : icons == imageIcons && Index == 2 && Option == 3 ? L.RemoveBackground : Titles[Index];
         if (Dark && Index < 0 && Format.Length > 0)
         {
             Text(d, Format, 0, -10, 11, Faint, 68);

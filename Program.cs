@@ -1,4 +1,5 @@
 using System.Threading;
+using System.IO.Pipes;
 using System.Diagnostics;
 using System.Windows.Interop;
 using Microsoft.Win32;
@@ -17,6 +18,43 @@ internal static class Program
     const string RunName = "Orbit";
     const string StartupArg = "--autostart";
     static string StartupCommand => $"\"{Environment.ProcessPath}\" {StartupArg}";
+    static readonly string PipeName = $"Orbit.File.{Process.GetCurrentProcess().SessionId}";
+
+    static async Task ListenForFiles()
+    {
+        while (true)
+        {
+            try
+            {
+                using var server = new NamedPipeServerStream(PipeName, PipeDirection.In, 1,
+                    PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                await server.WaitForConnectionAsync();
+                using var timeout = new CancellationTokenSource(2500);
+                using var reader = new StreamReader(server);
+                string? path = await reader.ReadLineAsync(timeout.Token);
+                if (!busy && ring == null && path != null && Path.IsPathFullyQualified(path) && File.Exists(path))
+                    Open(path, false);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                await Task.Delay(500);
+            }
+        }
+    }
+
+    static bool SendFile(string path)
+    {
+        try
+        {
+            using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.Out, PipeOptions.CurrentUserOnly);
+            client.Connect(2000);
+            using var writer = new StreamWriter(client);
+            writer.WriteLine(path);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException) { return false; }
+    }
 
     static void UpdateStartup(Forms.ToolStripMenuItem item, bool toggle)
     {
@@ -51,9 +89,13 @@ internal static class Program
             return 0;
         }
         if (args.Length is 2 or 3 && args[0] == "--check") return Checks.Run(args[1], args.ElementAtOrDefault(2));
+        if (args is ["--check-word", var dir]) return FileChecks.Word(dir);
+        string? input = args.FirstOrDefault(File.Exists);
+        if (input != null) input = Path.GetFullPath(input);
         using var wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Orbit.ImageRing.Show", out bool first);
         if (!first)
         {
+            if (input != null && SendFile(input)) return 0;
             if (!args.Contains(StartupArg) && !args.Contains("--tray")) wake.Set();
             return 0;
         }
@@ -85,7 +127,8 @@ internal static class Program
         poll.Start();
         app.Startup += (_, _) => Later(() =>
         {
-            if (args.Length > 0 && Images.Accept(args[0]) && File.Exists(args[0])) Open(Path.GetFullPath(args[0]), false);
+            _ = ListenForFiles();
+            if (input != null) Open(input, false);
             else if (args.Contains("--choose")) Pick();
         });
         app.Exit += (_, _) => notify.Visible = false;
@@ -154,7 +197,7 @@ internal static class Program
         G.Icon.ExtractAssociatedIcon(Environment.ProcessPath!) ?? (G.Icon)G.SystemIcons.Application.Clone();
     static string? Choose()
     {
-        var picker = new Microsoft.Win32.OpenFileDialog { Title = L.ChooseTitle, Filter = $"{L.ImageFilter}|{Images.Pattern}", Multiselect = false };
+        var picker = new Microsoft.Win32.OpenFileDialog { Title = L.ChooseTitle, DereferenceLinks = false, Filter = $"{L.AllFiles}|*.*|{L.Documents}|{FileTools.Documents}|{L.ImageFilter}|{Images.Pattern}", Multiselect = false };
         return picker.ShowDialog() == true ? picker.FileName : null;
     }
     static void Pick()
@@ -190,7 +233,7 @@ internal static class Program
     {
         var task = Task.Run(work);
         if (await Task.WhenAny(task, Task.Delay(450)) == task) return await task;
-        Toast(message, "");
+        Toast(message, "", progress: true);
         var progress = notice;
         try { return await task; }
         finally { if (notice == progress) progress?.Close(); }
@@ -201,18 +244,51 @@ internal static class Program
         using var filled = Images.Render(subject, "bg", default, k == 1 ? SKColors.Black : SKColors.White, new());
         return Images.Encode(filled, "png");
     }
+    static async Task HandleFile(string file, FileAction action, int option)
+    {
+        string output;
+        switch (action)
+        {
+            case FileAction.Convert:
+                string target = FileTools.Targets(file)[Math.Max(0, option)];
+                output = await ProcessWithStatus(L.Converting(target), () => WordConverter.Convert(file, target));
+                break;
+            case FileAction.Archive:
+                output = await ProcessWithStatus(L.Archiving, () => FileTools.Archive(file));
+                break;
+            case FileAction.Duplicate:
+                output = await ProcessWithStatus(L.Copying, () => FileTools.Duplicate(file));
+                break;
+            case FileAction.Clipboard:
+                Clipboard.SetFileDropList(new System.Collections.Specialized.StringCollection { file });
+                Toast(L.FileCopied, ""); return;
+            case FileAction.Path:
+                Clipboard.SetText(file);
+                Toast(L.Copied, ""); return;
+            default:
+                Reveal(file); return;
+        }
+        Toast(action == FileAction.Duplicate ? L.CopySaved : L.Saved, "", output);
+    }
     static async void ProcessFile(string file, int i, int k)
     {
         busy = true;
         var (op, suffix) = ActionFor(i, k);
         try
         {
+            if (!Images.Accept(file))
+            {
+                await HandleFile(file, FileTools.Actions(file)[i], k);
+                return;
+            }
             if (op == "file")
             {
-                if (k == 0) { Clipboard.SetText(file); Toast(L.Copied, ""); return; }
-                if (k != 1) { Reveal(file); return; }
-                var dest = await Task.Run(() => Images.Save(file, suffix, Path.GetExtension(file).TrimStart('.'), File.ReadAllBytes(file)));
-                Toast(L.CopySaved, "", dest); return;
+                await HandleFile(file, k switch
+                {
+                    0 => FileAction.Path, 1 => FileAction.Duplicate,
+                    3 => FileAction.Archive, _ => FileAction.Folder
+                }, k);
+                return;
             }
             using var src = await Task.Run(() => Images.Load(file));
             string ext = "png", info = ""; byte[] bytes;
@@ -282,7 +358,7 @@ internal static class Program
         catch (Exception e) { Toast(L.ProcessingFailed, e.Message); }
         finally { busy = false; }
     }
-    static void Toast(string title, string detail, string? result = null)
+    static void Toast(string title, string detail, string? result = null, bool progress = false)
     {
         notice?.Close();
         var area = SystemParameters.WorkArea;
@@ -297,6 +373,7 @@ internal static class Program
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         timer.Tick += (_, _) => { if (!box.IsMouseOver) box.Close(); };
         box.Closed += (_, _) => { timer.Stop(); if (notice == box) notice = null; };
-        notice = box; box.Show(); box.Top = area.Bottom - box.ActualHeight - 20; timer.Start();
+        notice = box; box.Show(); box.Top = area.Bottom - box.ActualHeight - 20;
+        if (!progress) timer.Start();
     }
 }

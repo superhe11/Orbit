@@ -25,7 +25,7 @@ internal static class Checks
             var menu = trayMenu.Items.OfType<Forms.ToolStripMenuItem>().Single(x => x.Text == "Language");
             var en = (Forms.ToolStripMenuItem)menu.DropDownItems[0];
             var ru = (Forms.ToolStripMenuItem)menu.DropDownItems[1];
-            Test(en.Checked && !ru.Checked && trayMenu.Items[0].Text == "Choose image…", "English tray");
+            Test(en.Checked && !ru.Checked && trayMenu.Items[0].Text == "Choose file…", "English tray");
             using var white = new G.Bitmap(560, 560);
             using (var g = G.Graphics.FromImage(white)) g.Clear(G.Color.White);
             var w = new Wheel { LayoutTransform = new ScaleTransform(Wheel.Magnification, Wheel.Magnification), Behind = RingWindow.Frost(white).Item1 };
@@ -136,6 +136,19 @@ internal static class Checks
                 editor.Close();
             }
             DrawingChecks.Run(dir, Test);
+            FileChecks.Run(dir, Test);
+            w.Configure("example.docx");
+            w.Move(Wheel.Polar(30, 95));
+            w.Move(w.Bubble(0));
+            Snap("document");
+            Test(w.Hit(w.Bubble(0)) == (0, 0) && w.choices[0][0] == "PDF", "DOCX to PDF");
+            w.Configure("example.PDF");
+            Test(w.Hit(Wheel.Polar(30, 95)) == (0, -1) && w.choices[0][0] == "DOCX", "PDF to DOCX");
+            w.Configure("example.bin");
+            for (int i = 0; i < 5; i++)
+                Test(w.Hit(Wheel.Polar(72 * i + 36, 97)) == (i, -1) && w.choices[i].Length == 0, "file tool " + i);
+            w.Configure("example.png");
+            Test(w.Titles.Length == 8 && w.choices[0][2] == "WebP", "return to image menu");
             ru.PerformClick();
             Test(ru.Checked && !en.Checked && L.Russian && menu.Text == L.Language && trayMenu.Items[0].Text == L.Choose && testIcon.Text.Contains(L.Gesture), "switch tray to Russian");
             L.Load(Path.Combine(dir, "missing"));

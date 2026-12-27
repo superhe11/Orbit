@@ -18,3 +18,5 @@ dotnet tool install --global wix --version 4.0.6
 ```
 
 The script publishes the self-contained app, runs the checks, then writes the MSI, portable ZIP and SHA256SUMS.txt to `artifacts/`. Pass `-Photo .\portrait.jpg` to include additional checks with a portrait.
+
+With desktop Word installed, run `Orbit.exe --check-word <new-directory>` to test document conversion and verify editable text after a PDF round trip.

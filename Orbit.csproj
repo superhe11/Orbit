@@ -13,11 +13,11 @@
     <SelfContained>true</SelfContained>
     <DebugType>none</DebugType>
     <NuGetAudit>true</NuGetAudit>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
     <Product>Orbit</Product>
     <Company>superhe11</Company>
     <Authors>superhe11</Authors>
-    <Description>Image tools for Windows File Explorer</Description>
+    <Description>File and image tools for Windows File Explorer</Description>
     <RepositoryUrl>https://github.com/superhe11/Orbit</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>

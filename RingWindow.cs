@@ -79,14 +79,13 @@ internal sealed class RingWindow : Window
     }
     void SetFile(string? path)
     {
-        Wheel.Caption = path == null ? L.Photo : Images.SizeOf(path);
-        Wheel.Format = path == null ? "" : System.IO.Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
+        Wheel.Configure(path);
     }
     string? ReadFile(IDataObject data)
     {
         try
         {
-            if (data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] files && files.Length == 1 && Images.Accept(files[0]))
+            if (data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] files && files.Length == 1 && File.Exists(files[0]))
                 return files[0];
         }
         catch { }
