@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+.idea/
+artifacts/
+*.user
+*.suo
+*.onnx
+*.onnx.part
+*.pdb
+*.exe
+*.msi
+*.wixpdb
+*.zip
+*.log
+Thumbs.db
+Desktop.ini

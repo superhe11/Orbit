@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Orbit.ico</ApplicationIcon>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <SelfContained>true</SelfContained>
+    <DebugType>none</DebugType>
+    <NuGetAudit>true</NuGetAudit>
+    <Version>0.6.0</Version>
+    <Product>Orbit</Product>
+    <Company>superhe11</Company>
+    <Authors>superhe11</Authors>
+    <Description>Image tools for Windows File Explorer</Description>
+    <RepositoryUrl>https://github.com/superhe11/Orbit</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.26.0" />
+    <EmbeddedResource Include="isnet-general-use.onnx" LogicalName="Orbit.ISNet" />
+  </ItemGroup>
+  <Target Name="VerifyModel" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('isnet-general-use.onnx')" Text="Run scripts/model.ps1 before building Orbit." />
+    <GetFileHash Files="isnet-general-use.onnx" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="ModelDigest" />
+    </GetFileHash>
+    <Error Condition="'$(ModelDigest)' != '60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a'" Text="Unexpected IS-Net checksum." />
+  </Target>
+</Project>

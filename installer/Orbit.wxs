@@ -1,0 +1,41 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Orbit" Manufacturer="superhe11" Version="$(var.Version)"
+           Scope="perUser" UpgradeCode="D17E206E-4724-4B84-9B9B-B9BAD237D1E6">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Orbit is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+    <Icon Id="OrbitIcon" SourceFile="Orbit.ico" />
+    <Property Id="ARPPRODUCTICON" Value="OrbitIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/superhe11/Orbit" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="AppDir" Name="Orbit">
+          <Component Id="OrbitApp" Guid="6F0A2716-2388-47FC-9637-2589D11521E9">
+            <File Id="OrbitExe" Source="$(var.Payload)\Orbit.exe" />
+            <File Id="OrbitLicense" Source="$(var.Payload)\LICENSE.txt" />
+            <File Id="OrbitNotices" Source="$(var.Payload)\ThirdPartyNotices.txt" />
+            <RegistryValue Root="HKCU" Key="Software\superhe11\Orbit" Name="Version"
+                           Type="string" Value="$(var.Version)" KeyPath="yes" />
+            <RemoveFolder Id="RemoveAppDir" Directory="AppDir" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="OrbitShortcut" Guid="9D368AFD-4567-4793-94F3-139508D4F790">
+        <Shortcut Id="OrbitLink" Name="Orbit" Target="[#OrbitExe]" Arguments="--choose"
+                  WorkingDirectory="AppDir" Icon="OrbitIcon" />
+        <RegistryValue Root="HKCU" Key="Software\superhe11\Orbit" Name="Shortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <CustomAction Id="ClearStartup" FileRef="OrbitExe" ExeCommand="--unregister-startup"
+                  Execute="deferred" Impersonate="yes" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="ClearStartup" Before="RemoveFiles" Condition='REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE' />
+    </InstallExecuteSequence>
+    <Feature Id="Orbit" Title="Orbit" Level="1">
+      <ComponentRef Id="OrbitApp" />
+      <ComponentRef Id="OrbitShortcut" />
+    </Feature>
+  </Package>
+</Wix>

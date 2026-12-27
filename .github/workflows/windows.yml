@@ -1,0 +1,51 @@
+name: Windows
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build, test and package
+        shell: pwsh
+        run: |
+          dotnet tool install wix --version 4.0.6 --tool-path "$env:RUNNER_TEMP\wix"
+          ./scripts/release.ps1 -Wix "$env:RUNNER_TEMP\wix\wix.exe"
+      - name: Check installation and removal
+        shell: pwsh
+        run: |
+          $msi = (Resolve-Path artifacts/Orbit-Setup-x64.msi).Path
+          $app = "$env:LOCALAPPDATA\Programs\Orbit\Orbit.exe"
+          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Orbit.lnk'
+          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          function Invoke-Installer($mode) {
+            $result = Start-Process msiexec.exe -ArgumentList "$mode `"$msi`" /qn /norestart" -Wait -PassThru -WindowStyle Hidden
+            if ($result.ExitCode) { throw "msiexec $mode failed ($($result.ExitCode))" }
+          }
+          if ((Test-Path $app) -or (Test-Path $link) -or (Get-ItemProperty $run -Name Orbit -ErrorAction SilentlyContinue)) {
+            throw 'Orbit is already present'
+          }
+          Invoke-Installer /i
+          if (!(Test-Path $app) -or !(Test-Path $link)) { throw 'Missing app or shortcut' }
+          $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+          if ($shortcut.TargetPath -ne $app -or $shortcut.Arguments -ne '--choose') { throw 'Invalid shortcut' }
+          Expand-Archive artifacts/Orbit-Portable-x64.zip "$env:RUNNER_TEMP\portable"
+          $portable = "$env:RUNNER_TEMP\portable\Orbit.exe"
+          if ((Get-FileHash $app).Hash -ne (Get-FileHash $portable).Hash) { throw 'Package mismatch' }
+          if (!(Test-Path $run)) { New-Item $run -Force | Out-Null }
+          $command = '"' + $app + '" --autostart'
+          Set-ItemProperty $run -Name Orbit -Value $command
+          $test = Start-Process $portable -ArgumentList '--unregister-startup' -Wait -PassThru -WindowStyle Hidden
+          if ($test.ExitCode -or (Get-ItemPropertyValue $run Orbit) -ne $command) { throw 'Startup entry changed' }
+          Invoke-Installer /x
+          if ((Test-Path $app) -or (Test-Path $link) -or (Get-ItemProperty $run -Name Orbit -ErrorAction SilentlyContinue)) {
+            throw 'Uninstall left files or startup entry behind'
+          }
