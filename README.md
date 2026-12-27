@@ -1,24 +1,52 @@
-# Orbit
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/orbit-dark.svg">
+    <img src="docs/orbit-light.svg" width="172" alt="Orbit">
+  </picture>
+</p>
 
-Drag an image in File Explorer, press **Left Alt** and drop it on a tool. Orbit saves the edited copy next to the original.
+<p align="center"><strong>Edit images right in Windows File Explorer</strong></p>
 
-[Windows x64 installer](https://github.com/superhe11/Orbit/releases/latest/download/Orbit-Setup-x64.msi) · [Portable ZIP](https://github.com/superhe11/Orbit/releases/latest/download/Orbit-Portable-x64.zip)
+<p align="center">
+  <a href="https://github.com/superhe11/Orbit/releases/latest/download/Orbit-Setup-x64.msi"><img src="docs/installer.svg" alt="Download for Windows x64" width="224"></a>&nbsp;
+  <a href="https://github.com/superhe11/Orbit/releases/latest/download/Orbit-Portable-x64.zip"><img src="docs/portable.svg" alt="Portable ZIP for Windows x64" width="162"></a>
+</p>
 
-<img src="docs/orbit.png" width="360" alt="Orbit's format menu with PNG, JPG, WebP and SVG">
+![Orbit's radial menu over a skier in the Alps, with WebP selected](docs/cover.webp)
 
-Open Orbit from Start or extract the ZIP and run `Orbit.exe`. Click the tray icon to pick a file. Right-click it for **Start with Windows** and **Language → Русский**.
+Drag an image in File Explorer, press <kbd>Left Alt</kbd> and drop it on a tool. Orbit saves an edited copy beside the original. Press <kbd>Esc</kbd> to cancel.
 
-- **Compress** targets a 20%, 40% or 60% reduction at the original resolution. **Custom** previews the JPEG and its file size. Hold Space to compare. Orbit skips results that would increase the file size.
-- **Background** removes or replaces the background on your PC. The model comes with Orbit.
-- Crop, resize, rotate, draw, blur or cover details. Export to PNG, JPEG, WebP or SVG. SVG traces up to 96 colors and works best with simple artwork.
+Convert to PNG, JPEG, WebP or SVG. Crop, resize, rotate, draw arrows, blur a face or cover sensitive details.
+
+### Remove or replace a background
+
+Choose **Background → Remove** for a transparent PNG, or pick a new color. Orbit processes the image offline.
+
+![The same skier against the mountains, on transparency and on a yellow background](docs/backgrounds.webp)
+
+### Preview JPEG compression
+
+Pick **−20%**, **−40%** or **−60%** to target a smaller file at the same resolution. **Custom** shows the actual file size as you adjust quality. Hold <kbd>Space</kbd> to compare with the original.
+
+<p align="center"><img src="docs/jpeg.webp" width="690" alt="JPEG preview at 80% quality, from 972 KB to 410 KB"></p>
+
+### Getting started
+
+Install the MSI and open **Orbit** from Start, or extract the ZIP and run `Orbit.exe`. Both downloads include .NET and require Windows x64.
+
+Click the tray icon to pick a file. Right-click for **Start with Windows** or **Language → Русский**.
 
 <details>
 <summary>File limits and compatibility</summary>
 
-Orbit takes one still image at a time, up to 64 megapixels. Re-encoding drops metadata. JPEG fills transparent areas with white. HEIC and AVIF may require Windows codecs.
-
-If background removal fails to load, install the [Visual C++ runtime for x64](https://aka.ms/vs/17/release/vc_redist.x64.exe). The optional glass effect samples the screen behind the menu in memory.
+- Orbit takes one still image at a time, up to 64 megapixels. HEIC and AVIF may require Windows codecs.
+- Compression only saves a smaller file. If a preset can't reach its target, try **Custom**.
+- Re-encoding drops metadata. JPEG fills transparent areas with white. SVG traces up to 96 colors and works best with simple artwork.
+- If background removal fails to load, install the [Visual C++ runtime for x64](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+- The optional glass effect samples the screen behind the menu in memory.
 
 </details>
 
-[Build from source](BUILDING.md) · [MIT](LICENSE) · [Third-party licenses](THIRD-PARTY.md)
+---
+
+[Releases](https://github.com/superhe11/Orbit/releases) · [Build from source](BUILDING.md) · [MIT](LICENSE) · [Third-party licenses](THIRD-PARTY.md)
