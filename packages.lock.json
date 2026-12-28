@@ -1,7 +1,13 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0-windows10.0.19041": {
+    "net10.0-windows7.0": {
+      "bblanchon.PDFium.Win32": {
+        "type": "Direct",
+        "requested": "[162.0.8230, )",
+        "resolved": "162.0.8230",
+        "contentHash": "9WmZ0fM6iNUJop5nbPN4fO8dPT2LLq4j/RAq5CppzKOzgBWBDFsRjUyqXp7XXSS7dk8wrXLjeFtuej/g6ig5uA=="
+      },
       "Microsoft.ML.OnnxRuntime": {
         "type": "Direct",
         "requested": "[1.26.0, )",
@@ -32,7 +38,8 @@
         "resolved": "3.119.4",
         "contentHash": "53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q==",
         "dependencies": {
-          "SkiaSharp.NativeAssets.Win32": "3.119.4"
+          "SkiaSharp.NativeAssets.Win32": "3.119.4",
+          "SkiaSharp.NativeAssets.macOS": "3.119.4"
         }
       },
       "Microsoft.Extensions.DependencyInjection.Abstractions": {
@@ -56,6 +63,11 @@
           "System.Numerics.Tensors": "9.0.0"
         }
       },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
       "SkiaSharp.NativeAssets.Win32": {
         "type": "Transitive",
         "resolved": "3.119.4",
@@ -67,7 +79,13 @@
         "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
       }
     },
-    "net10.0-windows10.0.19041/win-x64": {
+    "net10.0-windows7.0/win-x64": {
+      "bblanchon.PDFium.Win32": {
+        "type": "Direct",
+        "requested": "[162.0.8230, )",
+        "resolved": "162.0.8230",
+        "contentHash": "9WmZ0fM6iNUJop5nbPN4fO8dPT2LLq4j/RAq5CppzKOzgBWBDFsRjUyqXp7XXSS7dk8wrXLjeFtuej/g6ig5uA=="
+      },
       "Microsoft.ML.OnnxRuntime": {
         "type": "Direct",
         "requested": "[1.26.0, )",
@@ -76,6 +94,11 @@
         "dependencies": {
           "Microsoft.ML.OnnxRuntime.Managed": "1.26.0"
         }
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
       },
       "SkiaSharp.NativeAssets.Win32": {
         "type": "Transitive",

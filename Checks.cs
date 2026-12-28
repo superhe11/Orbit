@@ -7,7 +7,7 @@ internal static class Checks
     {
         if (Directory.Exists(dir)) return 2;
         Directory.CreateDirectory(dir);
-        // Run WinRT and WPF checks on the same STA dispatcher as the tray app.
+        // Run WPF checks on the same STA dispatcher as the tray app.
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Startup += async (_, _) => app.Shutdown(await RunChecks(dir, photo));
         return app.Run();

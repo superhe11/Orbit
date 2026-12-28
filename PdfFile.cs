@@ -2,8 +2,6 @@ using System.IO.Compression;
 using System.Text;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
-using Windows.Storage.Streams;
-using PreviewDocument = Windows.Data.Pdf.PdfDocument;
 
 namespace Orbit;
 
@@ -65,53 +63,21 @@ internal sealed record SignatureMark(int Page, SignatureImage Ink, Rect Bounds);
 internal sealed class PdfFile : IDisposable
 {
     readonly string file;
-    readonly IRandomAccessStream input;
-    readonly PreviewDocument preview;
-    internal int Count => (int)preview.PageCount;
+    readonly FileStream source;
+    readonly PdfPreview preview;
+    internal int Count => preview.Count;
 
-    PdfFile(string path, IRandomAccessStream input, PreviewDocument preview)
+    PdfFile(string path)
     {
-        file = path; this.input = input; this.preview = preview;
+        file = Path.GetFullPath(path);
+        source = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+        try { preview = new PdfPreview(file); }
+        catch { source.Dispose(); throw; }
     }
 
-    internal static async Task<PdfFile> Open(string path)
-    {
-        path = Path.GetFullPath(path);
-        var input = await FileRandomAccessStream.OpenAsync(path, Windows.Storage.FileAccessMode.Read);
-        try
-        {
-            var preview = await PreviewDocument.LoadFromStreamAsync(input);
-            if (preview.IsPasswordProtected) throw new InvalidDataException(L.PdfLocked);
-            if (preview.PageCount == 0) throw new InvalidDataException(L.PdfError);
-            return new(path, input, preview);
-        }
-        catch (Exception ex)
-        {
-            input.Dispose();
-            if (ex is InvalidDataException) throw;
-            throw new InvalidDataException(L.PdfError, ex);
-        }
-    }
-
-    public void Dispose() => input.Dispose();
-
-    internal async Task<BitmapSource> Render(int index)
-    {
-        using var page = preview.GetPage((uint)index);
-        using var buffer = new InMemoryRandomAccessStream();
-        var size = page.Size;
-        double scale = 2400 / Math.Max(size.Width, size.Height);
-        await page.RenderToStreamAsync(buffer, new Windows.Data.Pdf.PdfPageRenderOptions
-        {
-            DestinationWidth = (uint)Math.Max(1, Math.Round(size.Width * scale)),
-            DestinationHeight = (uint)Math.Max(1, Math.Round(size.Height * scale))
-        });
-        buffer.Seek(0);
-        using var reader = buffer.AsStreamForRead();
-        var bitmap = BitmapFrame.Create(reader, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-        bitmap.Freeze();
-        return bitmap;
-    }
+    internal static Task<PdfFile> Open(string path) => Task.Run(() => new PdfFile(path));
+    internal Task<BitmapSource> Render(int index) => Task.Run(() => preview.Render(index));
+    public void Dispose() { preview.Dispose(); source.Dispose(); }
 
     internal string Save(IReadOnlyList<SignatureMark> marks)
     {

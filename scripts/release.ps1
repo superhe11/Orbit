@@ -18,7 +18,7 @@ try {
     Copy-Item LICENSE "$payload/LICENSE.txt"
     $notices = @('THIRD-PARTY.md','licenses/Lucide-LICENSE.txt','licenses/ISNet-LICENSE.txt','licenses/SkiaSharp-LICENSE.txt',
         'licenses/Skia-Notices.txt','licenses/ONNXRuntime-LICENSE.txt','licenses/ONNXRuntime-NOTICES.txt',
-        'licenses/PDFsharp-LICENSE.txt','licenses/Microsoft-Extensions-LICENSE.txt')
+        'licenses/PDFsharp-LICENSE.txt','licenses/Microsoft-Extensions-LICENSE.txt','licenses/PDFium-NOTICES.txt')
     $dotnet = Split-Path (Get-Command dotnet.exe).Source
     $notices += @("$dotnet/LICENSE.txt","$dotnet/ThirdPartyNotices.txt")
     $text = foreach ($file in $notices) {
