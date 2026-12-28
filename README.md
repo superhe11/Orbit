@@ -16,6 +16,12 @@
 
 Drag a file in File Explorer, press <kbd>Left Alt</kbd> and drop it on a tool. Orbit saves new files beside the original. Press <kbd>Esc</kbd> to cancel.
 
+### Sign a PDF
+
+Drop a PDF on **Sign**. Draw your signature or import an image, then drag it into place. Drag the corner to resize it. **Use again** places the same signature on another page.
+
+Orbit saves a separate `-signed.pdf`. This adds a visible signature without a digital certificate. It works offline without Word.
+
 ### Convert documents
 
 Drop a DOCX on **Format** to save a PDF. Drop a PDF there to get an editable DOCX. Both use Microsoft Word for Windows. Page breaks and tables can shift, and scans may stay as images.
@@ -40,7 +46,7 @@ Pick **−20%**, **−40%** or **−60%** to target a smaller file at the same r
 
 ### Getting started
 
-Install the MSI and open **Orbit** from Start, or extract the ZIP and run `Orbit.exe`. Both downloads include .NET and require Windows x64.
+Install the MSI and open **Orbit** from Start, or extract the ZIP and run `Orbit.exe`. Both downloads include .NET and require Windows 10 version 2004 or later (x64).
 
 Click the tray icon to pick a file. Right-click for **Start with Windows** or **Language → Русский**.
 

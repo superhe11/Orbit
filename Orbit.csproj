@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
@@ -13,7 +13,7 @@
     <SelfContained>true</SelfContained>
     <DebugType>none</DebugType>
     <NuGetAudit>true</NuGetAudit>
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
     <Product>Orbit</Product>
     <Company>superhe11</Company>
     <Authors>superhe11</Authors>
@@ -25,6 +25,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="PDFsharp" Version="6.2.4" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.26.0" />
     <EmbeddedResource Include="isnet-general-use.onnx" LogicalName="Orbit.ISNet" />
   </ItemGroup>

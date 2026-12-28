@@ -144,6 +144,8 @@ internal static class Checks
             Test(w.Hit(w.Bubble(0)) == (0, 0) && w.choices[0][0] == "PDF", "DOCX to PDF");
             w.Configure("example.PDF");
             Test(w.Hit(Wheel.Polar(30, 95)) == (0, -1) && w.choices[0][0] == "DOCX", "PDF to DOCX");
+            Test(w.Hit(Wheel.Polar(77, 95)) == (1, -1) && w.Titles[1] == "Sign", "PDF signature tool");
+            PdfChecks.Run(dir, Test);
             w.Configure("example.bin");
             for (int i = 0; i < 5; i++)
                 Test(w.Hit(Wheel.Polar(72 * i + 36, 97)) == (i, -1) && w.choices[i].Length == 0, "file tool " + i);

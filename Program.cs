@@ -249,6 +249,14 @@ internal static class Program
         string output;
         switch (action)
         {
+            case FileAction.Sign:
+                using (var pdf = await PdfFile.Open(file))
+                {
+                    var editor = new SignWindow(pdf);
+                    if (editor.ShowDialog() != true) return;
+                    output = editor.Output!;
+                }
+                break;
             case FileAction.Convert:
                 string target = FileTools.Targets(file)[Math.Max(0, option)];
                 output = await ProcessWithStatus(L.Converting(target), () => WordConverter.Convert(file, target));

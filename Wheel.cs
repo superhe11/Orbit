@@ -42,7 +42,8 @@ internal sealed class Wheel : FrameworkElement
         Geometry.Parse("M9 5H6Q4 5 4 7V20Q4 22 6 22H18Q20 22 20 20V7Q20 5 18 5H15 M9 3H15V7H9Z"),
         Geometry.Parse("M9 9H21V21H9Z M15 6V3H3V15H6"),
         Geometry.Parse("M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z"),
-        Geometry.Parse("M10 14L14 10 M8 11L5 14A4 4 0 0 0 11 20L14 17 M10 7L13 4A4 4 0 0 1 19 10L16 13")
+        Geometry.Parse("M10 14L14 10 M8 11L5 14A4 4 0 0 0 11 20L14 17 M10 7L13 4A4 4 0 0 1 19 10L16 13"),
+        Geometry.Parse("M2 17C7 15 13 3 10 3C6 3 2 19 8 16L13 11L12 16Q12 18 16 15L18 13Q18 17 22 15 M3 21H21")
     };
     Geometry[] icons = imageIcons;
     double Step => 360d / icons.Length;

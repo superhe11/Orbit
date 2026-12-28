@@ -2,7 +2,7 @@ using System.IO.Compression;
 
 namespace Orbit;
 
-internal enum FileAction { Convert, Archive, Clipboard, Duplicate, Folder, Path }
+internal enum FileAction { Convert, Archive, Clipboard, Duplicate, Folder, Path, Sign }
 
 internal static class FileTools
 {
@@ -23,11 +23,14 @@ internal static class FileTools
         [FileAction.Archive, FileAction.Clipboard, FileAction.Duplicate, FileAction.Folder, FileAction.Path];
 
     internal static FileAction[] Actions(string file) =>
-        Targets(file).Length == 0 ? General : [FileAction.Convert, .. General];
+        Path.GetExtension(file).Equals(".pdf", StringComparison.OrdinalIgnoreCase)
+            ? [FileAction.Convert, FileAction.Sign, .. General]
+            : Targets(file).Length == 0 ? General : [FileAction.Convert, .. General];
 
     internal static string Title(FileAction action) => action switch
     {
         FileAction.Convert => L.Format,
+        FileAction.Sign => L.Sign,
         FileAction.Archive => "ZIP",
         FileAction.Clipboard => L.ToClipboard,
         FileAction.Duplicate => L.Duplicate,
