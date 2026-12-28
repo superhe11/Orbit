@@ -29,7 +29,12 @@ try {
     $testArgs = @('--check', ('"' + $run + '\checks"'))
     if ($Photo) { $testArgs += ('"' + (Resolve-Path $Photo).Path + '"') }
     $test = Start-Process "$payload/Orbit.exe" -ArgumentList $testArgs -WindowStyle Hidden -PassThru -Wait
-    if ($test.ExitCode) { throw "Checks failed. See $run/checks/checks.txt" }
+    if ($test.ExitCode) {
+        if (Test-Path "$run/checks/checks.txt") {
+            Get-Content "$run/checks/checks.txt" -Encoding utf8 -Tail 18 | Write-Output
+        }
+        throw "Checks failed (exit $($test.ExitCode)). See $run/checks/checks.txt"
+    }
     Write-Output "Passed $((Get-Content "$run/checks/checks.txt").Count) checks."
 
     $msi = "$out/Orbit-Setup-x64.msi"
