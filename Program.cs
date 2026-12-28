@@ -80,6 +80,15 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        int exitCode = Run(args);
+        // Release WinRT resources while the main COM apartment is still active.
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        return exitCode;
+    }
+
+    static int Run(string[] args)
+    {
         if (args is ["--unregister-startup"])
         {
             // An uninstall must not remove a different copy's startup entry.

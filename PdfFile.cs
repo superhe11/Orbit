@@ -65,36 +65,35 @@ internal sealed record SignatureMark(int Page, SignatureImage Ink, Rect Bounds);
 internal sealed class PdfFile : IDisposable
 {
     readonly string file;
-    readonly FileStream source;
     readonly IRandomAccessStream input;
     readonly PreviewDocument preview;
     internal int Count => (int)preview.PageCount;
 
-    PdfFile(string path, FileStream stream, IRandomAccessStream input, PreviewDocument preview)
+    PdfFile(string path, IRandomAccessStream input, PreviewDocument preview)
     {
-        file = path; source = stream; this.input = input; this.preview = preview;
+        file = path; this.input = input; this.preview = preview;
     }
 
     internal static async Task<PdfFile> Open(string path)
     {
-        var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        var input = stream.AsRandomAccessStream();
+        path = Path.GetFullPath(path);
+        var input = await FileRandomAccessStream.OpenAsync(path, Windows.Storage.FileAccessMode.Read);
         try
         {
             var preview = await PreviewDocument.LoadFromStreamAsync(input);
             if (preview.IsPasswordProtected) throw new InvalidDataException(L.PdfLocked);
             if (preview.PageCount == 0) throw new InvalidDataException(L.PdfError);
-            return new(path, stream, input, preview);
+            return new(path, input, preview);
         }
         catch (Exception ex)
         {
-            input.Dispose(); stream.Dispose();
+            input.Dispose();
             if (ex is InvalidDataException) throw;
             throw new InvalidDataException(L.PdfError, ex);
         }
     }
 
-    public void Dispose() { input.Dispose(); source.Dispose(); }
+    public void Dispose() => input.Dispose();
 
     internal async Task<BitmapSource> Render(int index)
     {
