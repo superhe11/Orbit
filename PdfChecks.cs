@@ -6,7 +6,7 @@ namespace Orbit;
 
 internal static class PdfChecks
 {
-    internal static void Run(string dir, Action<bool, string> test)
+    internal static async Task Run(string dir, Action<bool, string> test)
     {
         var path = Path.Combine(dir, "forms.pdf");
         using (var doc = new PdfDocument())
@@ -37,11 +37,6 @@ internal static class PdfChecks
         }
         var imported = SignatureImage.Import(png);
         test(imported.Width < 240 && imported.Alpha[imported.Width - 2] == 0, "transparent white paper");
-        Task.Run(() => Verify(path, ink, imported, test)).GetAwaiter().GetResult();
-    }
-
-    static async Task Verify(string path, SignatureImage ink, SignatureImage imported, Action<bool, string> test)
-    {
         var original = File.ReadAllBytes(path);
         using var pdf = await PdfFile.Open(path);
         SignatureMark[] marks = Enumerable.Range(0, 4).Select(i => new SignatureMark(i, i % 2 == 0 ? ink : imported, new Rect(.20, .60, .30, .10))).ToArray();

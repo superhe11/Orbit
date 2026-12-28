@@ -7,6 +7,14 @@ internal static class Checks
     {
         if (Directory.Exists(dir)) return 2;
         Directory.CreateDirectory(dir);
+        // Run WinRT and WPF checks on the same STA dispatcher as the tray app.
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Startup += async (_, _) => app.Shutdown(await RunChecks(dir, photo));
+        return app.Run();
+    }
+
+    static async Task<int> RunChecks(string dir, string? photo)
+    {
         var log = new List<string>();
         void Test(bool ok, string name)
         {
@@ -15,7 +23,6 @@ internal static class Checks
         }
         try
         {
-            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             string preference = Path.Combine(dir, "language");
             L.Load(preference);
             Test(!L.Russian && L.Language == "Language" && Images.Size(1572864) == "1.5 MB", "English by default");
@@ -145,7 +152,7 @@ internal static class Checks
             w.Configure("example.PDF");
             Test(w.Hit(Wheel.Polar(30, 95)) == (0, -1) && w.choices[0][0] == "DOCX", "PDF to DOCX");
             Test(w.Hit(Wheel.Polar(77, 95)) == (1, -1) && w.Titles[1] == "Sign", "PDF signature tool");
-            PdfChecks.Run(dir, Test);
+            await PdfChecks.Run(dir, Test);
             w.Configure("example.bin");
             for (int i = 0; i < 5; i++)
                 Test(w.Hit(Wheel.Polar(72 * i + 36, 97)) == (i, -1) && w.choices[i].Length == 0, "file tool " + i);

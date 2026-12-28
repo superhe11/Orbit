@@ -19,6 +19,13 @@ jobs:
         run: |
           dotnet tool install wix --version 4.0.6 --tool-path "$env:RUNNER_TEMP\wix"
           ./scripts/release.ps1 -Wix "$env:RUNNER_TEMP\wix\wix.exe"
+      - name: Report Windows application errors
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000,1026; StartTime=(Get-Date).AddMinutes(-15)} -ErrorAction SilentlyContinue |
+            Where-Object { $_.Message -match 'Orbit\.exe' } |
+            Select-Object -First 2 -ExpandProperty Message
       - name: Check installation and removal
         shell: pwsh
         run: |
